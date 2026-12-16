@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Enhance",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Hover a sentence on X: Enhance shows it big and clear, dims the page, and can read it aloud in a voice you choose.",
   "permissions": [
     "scripting",

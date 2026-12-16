@@ -8,13 +8,77 @@
   var current = null;
   var voiceOn = true;
   try { voiceOn = localStorage.getItem('loupe-voice') !== '0'; } catch (e) {}
-  var voiceChoice = 'caramel-2-female';
+  var voiceChoice = 'browser';
   var voiceTone = 'normal';
   var uiSettings = { spotlight: true, avatar: true, mark: true, pos: 'auto' };
 
+  var voiceList = [];
+  function refreshVoiceList() {
+    try {
+      var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      if (vs && vs.length) voiceList = Array.prototype.slice.call(vs);
+    } catch (e) {}
+    return voiceList;
+  }
+  try { if (window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', refreshVoiceList); } catch (e) {}
+  refreshVoiceList();
+
+  function normVoiceName(s) { return String(s || '').toLowerCase(); }
+  function findBrowserVoice(want) {
+    if (!want) return null;
+    var vs = refreshVoiceList(), i, w = normVoiceName(want);
+    for (i = 0; i < vs.length; i++) if (vs[i].voiceURI === want) return vs[i];
+    for (i = 0; i < vs.length; i++) if (normVoiceName(vs[i].voiceURI) === w) return vs[i];
+    for (i = 0; i < vs.length; i++) if (vs[i].name === want) return vs[i];
+    for (i = 0; i < vs.length; i++) if (normVoiceName(vs[i].name) === w) return vs[i];
+    for (i = 0; i < vs.length; i++) {
+      var vn = normVoiceName(vs[i].name);
+      if (vn && (vn.indexOf(w + ' ') === 0 || vn.indexOf(w + '(') === 0 || vn.indexOf(w + '-') === 0)) return vs[i];
+    }
+    return null;
+  }
+
+  var cachedBrowserVoice = null;
+  var cachedBrowserVoiceKey = '';
+  function chosenBrowserVoice() {
+    if (!voiceChoice || voiceChoice.indexOf('browser:') !== 0) {
+      cachedBrowserVoice = null;
+      cachedBrowserVoiceKey = '';
+      return null;
+    }
+    var key = voiceChoice.slice(8);
+    var found = findBrowserVoice(key);
+    if (found) {
+      cachedBrowserVoice = found;
+      cachedBrowserVoiceKey = key;
+      return found;
+    }
+    if (cachedBrowserVoice && cachedBrowserVoiceKey === key) return cachedBrowserVoice;
+    return null;
+  }
+
+  var voiceOffline = false;
+  function updateVoiceLabel() {
+    var el = document.getElementById('stream-loupe-label');
+    if (!el) return;
+    el.textContent = !voiceOn ? 'ENHANCE · MUTED' : (voiceOffline ? 'ENHANCE · VOICE OFFLINE' : 'ENHANCE');
+  }
+  function markVoiceOffline() {
+    voiceOffline = true;
+    updateVoiceLabel();
+  }
+  function setVoiceChoice(v) {
+    var prev = voiceChoice;
+    voiceChoice = v || 'browser';
+    if (prev !== voiceChoice) {
+      voiceOffline = false;
+      updateVoiceLabel();
+    }
+  }
+
   function applySettings(o) {
     if (!o) return;
-    if (typeof o.voice === 'string') voiceChoice = o.voice;
+    if (typeof o.voice === 'string') setVoiceChoice(o.voice);
     if (typeof o.tone === 'string') voiceTone = o.tone;
     if (typeof o.spotlight === 'boolean') uiSettings.spotlight = o.spotlight;
     if (typeof o.avatar === 'boolean') uiSettings.avatar = o.avatar;
@@ -24,12 +88,12 @@
 
   try {
     if (window.chrome && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.get({ enhanceVoice: 'caramel-2-female', enhanceTone: 'normal', enhanceSpotlight: true, enhanceAvatar: true, enhanceMark: true, enhancePos: 'auto' }, function (o) {
+      chrome.storage.local.get({ enhanceVoice: 'browser', enhanceTone: 'normal', enhanceSpotlight: true, enhanceAvatar: true, enhanceMark: true, enhancePos: 'auto' }, function (o) {
         applySettings({ voice: o.enhanceVoice, tone: o.enhanceTone, spotlight: o.enhanceSpotlight, avatar: o.enhanceAvatar, mark: o.enhanceMark, pos: o.enhancePos });
       });
       chrome.storage.onChanged.addListener(function (ch, area) {
         if (area !== 'local') return;
-        if (ch.enhanceVoice) voiceChoice = ch.enhanceVoice.newValue || 'caramel-2-female';
+        if (ch.enhanceVoice) setVoiceChoice(ch.enhanceVoice.newValue);
         if (ch.enhanceTone) voiceTone = ch.enhanceTone.newValue || 'normal';
         if (ch.enhanceSpotlight) uiSettings.spotlight = !!ch.enhanceSpotlight.newValue;
         if (ch.enhanceAvatar) uiSettings.avatar = !!ch.enhanceAvatar.newValue;
@@ -45,16 +109,9 @@
 
     function pickVoice() {
       try {
-        var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-        if (voiceChoice && voiceChoice.indexOf('browser:') === 0) {
-          var want = voiceChoice.slice(8);
-          for (var w = 0; w < vs.length; w++) {
-            if (vs[w].name === want) return vs[w];
-          }
-          for (var w2 = 0; w2 < vs.length; w2++) {
-            if (vs[w2].name && vs[w2].name.toLowerCase().indexOf(want.toLowerCase()) !== -1) return vs[w2];
-          }
-        }
+        var chosen = chosenBrowserVoice();
+        if (chosen) return chosen;
+        var vs = refreshVoiceList();
         var prefs = ['Google UK English Female', 'Microsoft Sonia', 'Sonia', 'Libby', 'Maisie', 'Martha', 'Kate', 'Serena', 'Hazel', 'Alice', 'Ava', 'Zoe'];
         for (var p = 0; p < prefs.length; p++) {
           for (var i = 0; i < vs.length; i++) {
@@ -91,16 +148,56 @@
 
     function browserSpeak(text) {
       if (!('speechSynthesis' in window)) return;
-      try {
-        speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-GB';
-        u.rate = 1.06;
-        u.pitch = 1.0;
-        var v = pickVoice();
-        if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
-        speechSynthesis.speak(u);
-      } catch (e) {}
+      var mySeq = speakSeq;
+      var wantsChosen = voiceChoice && voiceChoice.indexOf('browser:') === 0;
+      var picked = wantsChosen ? chosenBrowserVoice() : null;
+
+      function speakWith(v) {
+        if (mySeq !== speakSeq) return;
+        try {
+          speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-GB';
+          u.rate = 1.06;
+          u.pitch = 1.0;
+          if (!v) v = pickVoice();
+          if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
+          speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      if (wantsChosen && !picked && refreshVoiceList().length === 0) {
+        var finished = false;
+        var pollId = 0;
+        var timeoutId = 0;
+        function cleanup() {
+          if (pollId) { clearInterval(pollId); pollId = 0; }
+          if (timeoutId) { clearTimeout(timeoutId); timeoutId = 0; }
+          try { speechSynthesis.removeEventListener('voiceschanged', onVoices); } catch (e) {}
+        }
+        function check() {
+          if (finished) return;
+          if (mySeq !== speakSeq) { finished = true; cleanup(); return; }
+          var v = chosenBrowserVoice();
+          if (v || refreshVoiceList().length > 0) {
+            finished = true;
+            cleanup();
+            speakWith(v);
+          }
+        }
+        function onVoices() { check(); }
+        try { speechSynthesis.addEventListener('voiceschanged', onVoices); } catch (e) {}
+        pollId = setInterval(check, 100);
+        timeoutId = setTimeout(function () {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          if (mySeq === speakSeq) speakWith(chosenBrowserVoice());
+        }, 900);
+        check();
+        return;
+      }
+      speakWith(picked);
     }
 
     function getCtx() {
@@ -151,11 +248,14 @@
           if (m.type === 'chunk') {
             if (m.id !== speakSeq) return;
             if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
+            voiceOffline = false;
+            updateVoiceLabel();
             playChunk(m.data);
           } else if (m.type === 'error') {
             if (m.id !== speakSeq) return;
             if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
-            browserSpeak(curText);
+            if (voiceChoice === 'browser' || voiceChoice.indexOf('browser:') === 0) browserSpeak(curText);
+            else markVoiceOffline();
           }
         });
         port.onDisconnect.addListener(function () { streamPort = null; });
@@ -167,6 +267,8 @@
     function speak(text) {
       if (!voiceOn) return;
       stopSpeech();
+      voiceOffline = false;
+      updateVoiceLabel();
       var seq = ++speakSeq;
       curText = text;
       speakTimer = setTimeout(function () {
@@ -174,15 +276,16 @@
         if (seq !== speakSeq) return;
         if (voiceChoice === 'browser' || voiceChoice.indexOf('browser:') === 0) { browserSpeak(text); return; }
         var port = ensurePort();
-        if (!port) { browserSpeak(text); return; }
+        if (!port) { markVoiceOffline(); return; }
         try {
           port.postMessage({ type: 'speak', id: seq, text: text, voice: voiceChoice, style: voiceTone });
-        } catch (e) { browserSpeak(text); return; }
+        } catch (e) { markVoiceOffline(); return; }
         fallbackTimer = setTimeout(function () {
           fallbackTimer = 0;
           if (seq !== speakSeq) return;
-          browserSpeak(text);
-        }, 8000);
+          if (voiceChoice === 'browser' || voiceChoice.indexOf('browser:') === 0) browserSpeak(text);
+          else markVoiceOffline();
+        }, 15000);
       }, 320);
     }
 
@@ -212,7 +315,7 @@
     dot.style.cssText = 'width:6px;height:6px;border-radius:50%;background:#ff9b2f;box-shadow:0 0 8px rgba(255,155,47,.85);flex:none;';
     var lbl = document.createElement('span');
     lbl.id = 'stream-loupe-label';
-    lbl.textContent = voiceOn ? 'ENHANCE' : 'ENHANCE · MUTED';
+    lbl.textContent = !voiceOn ? 'ENHANCE · MUTED' : (voiceOffline ? 'ENHANCE · VOICE OFFLINE' : 'ENHANCE');
     tag.append(dot, lbl);
 
     var body = document.createElement('div');
@@ -517,8 +620,7 @@
     voiceOn = !voiceOn;
     try { localStorage.setItem('loupe-voice', voiceOn ? '1' : '0'); } catch (e) {}
     if (!voiceOn && current && current.silence) current.silence();
-    var el = document.getElementById('stream-loupe-label') || null;
-    if (el) el.textContent = voiceOn ? 'ENHANCE' : 'ENHANCE · MUTED';
+    updateVoiceLabel();
     sendState();
   }
 

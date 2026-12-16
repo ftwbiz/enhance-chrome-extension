@@ -34,10 +34,10 @@
 
 A Chrome Web Store listing is in progress. Until it is live, use a release zip. The live demo and privacy policy are at [ftwbiz.github.io/enhance-chrome-extension](https://ftwbiz.github.io/enhance-chrome-extension/).
 
-1. Open the [latest release](https://github.com/ftwbiz/enhance-chrome-extension/releases/latest) and download `enhance-chrome-v1.0.0.zip`.
+1. Open the [latest release](https://github.com/ftwbiz/enhance-chrome-extension/releases/latest) and download `enhance-chrome-v1.0.1.zip`.
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode**.
-4. Choose **Load unpacked** and select the unzipped `enhance-chrome-v1.0.0` folder.
+4. Choose **Load unpacked** and select the unzipped `enhance-chrome-v1.0.1` folder.
 
 For development, load this repository folder directly. Chrome reads `manifest.json` and ignores the repo checks.
 
@@ -55,15 +55,15 @@ Hover any sentence in a post, reply, or article. The caption appears near the ce
 
 ## Voice
 
-The default is the local **Caramel-2** server when it is running. If the server is not available, the extension falls back to the browser speech engine. The voice picker in **Open Enhance page** lists:
+The default for a new install is the browser's preferred British female voice. **Open Enhance page** lists:
 
 - **Caramel ♀ / Caramel ♂** from the local server
 - **Browser** default British female voice
 - every voice Chrome exposes, grouped by language
 
-The picker and the display switches are stored in `chrome.storage.local`. The same settings are sent to the local server when it is available.
+The picker and the display switches are stored in `chrome.storage.local`. The same settings are sent to the local server when it is available. Voice choices are remembered by voice URI and name, and the voice list is preloaded so a choice does not fall back to a default while voices are loading.
 
-The server is optional. You can run it yourself, or use Chrome's own voices. The extension never sends text to any remote host.
+Caramel voices need the local server. If it is unavailable while a Caramel voice is selected, the caption shows **VOICE OFFLINE** and keeps that selection. It does not silently switch to another voice. Choose a browser voice to work without the server. The extension never sends text to any remote host.
 
 ## Privacy and security
 
@@ -86,7 +86,7 @@ npm test
 npm run package
 ```
 
-`npm run package` builds `dist/enhance-chrome-v1.0.0.zip` with `manifest.json` at the root, ready for the Chrome Web Store. The landing page and privacy policy live in [docs](docs/index.html) and are served from GitHub Pages.
+`npm run package` builds `dist/enhance-chrome-v1.0.1.zip` with `manifest.json` at the root, ready for the Chrome Web Store. The landing page and privacy policy live in [docs](docs/index.html) and are served from GitHub Pages.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md).
 

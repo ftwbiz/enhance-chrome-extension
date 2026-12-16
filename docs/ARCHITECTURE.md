@@ -32,9 +32,9 @@ All overlay nodes are created with `document.createElement` or `createElementNS`
 There are two speech engines:
 
 1. **Local Caramel-2 server** at `http://127.0.0.1:8765` (or `localhost`). The options page stores a voice such as `caramel-2-female` or `caramel-2-male` and a style. The background opens a port named `caramel-stream`, POSTs one sentence to `/tts_stream`, and forwards float32 PCM chunks back to the content script, which plays them with Web Audio at 48 kHz.
-2. **Chrome speech synthesis.** If the selected voice is `browser` or `browser:<Voice Name>`, the content script uses `window.speechSynthesis`. It falls back to this engine if the local server is unavailable or the stream errors.
+2. **Chrome speech synthesis.** If the selected voice is `browser` or `browser:<Voice Name>`, the content script uses `window.speechSynthesis`. New installs default to this engine. A Caramel selection never silently falls back to a browser voice: if the local server is unavailable or the stream errors, the caption label changes to **ENHANCE · VOICE OFFLINE** and the selected voice is kept.
 
-The voice picker lists Caramel female and male, the default browser voice, and every voice Chrome reports with its language. The default preferred browser voice is a British female voice, in this order: Google UK English Female, Sonia, Libby, Maisie, Martha, Kate, Serena, Hazel.
+The voice picker lists Caramel female and male, the default browser voice, and every voice Chrome reports with its language. Voice choices are remembered by voice URI and name and matched with case-insensitive and close-name fallbacks. The list is preloaded at script startup and refreshed on `voiceschanged`; if it is not ready yet, browser speech waits briefly. The preferred default browser voice is a British female voice, in this order: Google UK English Female, Sonia, Libby, Maisie, Martha, Kate, Serena, Hazel.
 
 ## Background service worker
 

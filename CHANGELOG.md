@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
+### Fixed
+
+- New installs default to a browser voice instead of Caramel, so the extension speaks without a local server.
+- Voice choices are stored and matched more reliably. The voice list is preloaded, names use URI and case-insensitive matching, and a selected browser voice no longer falls back while the list is still loading.
+- Caramel voices no longer silently switch to the default British female voice when the local server is offline. The caption shows `VOICE OFFLINE` and keeps the selected voice.
+- Caramel stream timeout increased to 15 seconds.
+- Options page and landing demo share the same voice matching and offline label.
+
 ### Added
 
 - `AGENTS.md` with agent-safe install, verification, and browser-automation instructions.

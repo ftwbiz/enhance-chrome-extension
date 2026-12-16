@@ -1,6 +1,6 @@
 {
   "name": "enhance-chrome-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Chrome extension for X. Hover a sentence for a large caption, spotlight, avatar, and voice. By @ftwbiz.",
   "license": "MIT",

@@ -34,7 +34,7 @@ Enhance turns the sentence you are reading on X into a large, clear caption. Hov
 
 ## Assets
 
-- **Extension package:** `dist/enhance-chrome-v1.0.0.zip` built by `npm run package`. The release workflow attaches it to the GitHub release.
+- **Extension package:** `dist/enhance-chrome-v1.0.1.zip` built by `npm run package`. The release workflow attaches it to the GitHub release.
 - **Icon:** `icon128.png` is the 128px store icon. `icon.png` is the 256px source.
 - **Preview:** `assets/preview.png` is suitable for the README and press. The store listing still needs 1-5 screenshots captured on X at 1280x800 (or 640x400), plus a 440x280 small promo tile if desired.
 - **Privacy policy URL:** https://ftwbiz.github.io/enhance-chrome-extension/privacy.html
