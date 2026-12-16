@@ -90,6 +90,10 @@ npm run package
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md).
 
+## Agent installation
+
+AI agents should follow [AGENTS.md](AGENTS.md). It covers the manual Chrome load step, disposable Chromium flags for automation, verification, and what must not be automated, including the Chrome Web Store submission.
+
 ## License
 
 [MIT](LICENSE) (c) 2026 ftwbiz. Follow updates on [X](https://x.com/ftwbiz).

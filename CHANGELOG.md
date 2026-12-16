@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `AGENTS.md` with agent-safe install, verification, and browser-automation instructions.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
