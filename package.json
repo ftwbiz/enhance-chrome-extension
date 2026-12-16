@@ -5,7 +5,7 @@
   "description": "Chrome extension for X. Hover a sentence for a large caption, spotlight, avatar, and voice. By @ftwbiz.",
   "license": "MIT",
   "author": "ftwbiz (https://x.com/ftwbiz)",
-  "homepage": "https://x.com/ftwbiz",
+  "homepage": "https://ftwbiz.github.io/enhance-chrome-extension/",
   "repository": {
     "type": "git",
     "url": "https://github.com/ftwbiz/enhance-chrome-extension"

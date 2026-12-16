@@ -32,7 +32,7 @@
 
 ## Install
 
-A Chrome Web Store listing is in progress. Until it is live, use a release zip.
+A Chrome Web Store listing is in progress. Until it is live, use a release zip. The live demo and privacy policy are at [ftwbiz.github.io/enhance-chrome-extension](https://ftwbiz.github.io/enhance-chrome-extension/).
 
 1. Open the [latest release](https://github.com/ftwbiz/enhance-chrome-extension/releases/latest) and download `enhance-chrome-v1.0.0.zip`.
 2. Open `chrome://extensions`.
