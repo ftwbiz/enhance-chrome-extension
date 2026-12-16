@@ -1,0 +1,32 @@
+{
+  "name": "enhance-chrome-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension for X. Hover a sentence for a large caption, spotlight, avatar, and voice. By @ftwbiz.",
+  "license": "MIT",
+  "author": "ftwbiz (https://x.com/ftwbiz)",
+  "homepage": "https://x.com/ftwbiz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ftwbiz/enhance-chrome-extension"
+  },
+  "bugs": {
+    "url": "https://github.com/ftwbiz/enhance-chrome-extension/issues"
+  },
+  "keywords": [
+    "chrome-extension",
+    "x",
+    "captions",
+    "accessibility",
+    "text-to-speech",
+    "ftwbiz"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node --check background.js && node --check content.js && node --check home.js && node --check toggle.js",
+    "test": "node --test",
+    "package": "node scripts/package.mjs"
+  }
+}

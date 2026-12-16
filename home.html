@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enhance</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root{--bg:#080a0e;--card:#0f1319;--line:rgba(255,255,255,.09);--txt:#edf2f8;--mut:#94a0b0;--amber:#ffb347}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:26px 20px 80px}
+  header{display:flex;align-items:center;gap:10px}
+  header img{width:34px;height:34px;image-rendering:pixelated;border-radius:8px}
+  .brand{font-weight:800;letter-spacing:.12em;font-size:12px}
+  .brand span{color:var(--mut);font-weight:600;letter-spacing:.06em}
+  header .right{margin-left:auto;font-size:12px;color:var(--mut)}
+  header .right a{color:var(--mut);text-decoration:none}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.01em;margin:34px 0 8px}
+  h1 em{font-style:normal;color:var(--amber)}
+  .sub{color:var(--mut);margin:0 0 22px;max-width:560px}
+  h2{font-size:19px;margin:42px 0 12px;letter-spacing:.01em}
+  /* demo */
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:4px 6px 12px;font-size:12px;color:var(--mut)}
+  .controls label{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+  input[type=checkbox]{accent-color:var(--amber)}
+  .controls .pbtn{background:#151a22;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;width:auto}
+  .controls .pbtn:hover{background:#1b2230}
+  select{background:#11161d;color:var(--txt);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:2px 4px}
+  .stage{position:relative;min-height:270px;border:1px solid var(--line);border-radius:12px;background:#0b0e13;overflow:hidden}
+  .tweet{display:flex;gap:12px;padding:18px}
+  .tweet .ava{width:44px;height:44px;border-radius:50%;image-rendering:pixelated;background:#1a1f28;flex:none}
+  .tweet .nm{font-weight:700}
+  .tweet .hd{color:var(--mut);font-size:12px}
+  .tweet p{margin:8px 0 0;font-size:15px;line-height:1.65}
+  .sent{cursor:pointer;border-radius:4px;transition:background .12s}
+  .sent:hover{background:rgba(255,179,71,.10)}
+  .dim{position:absolute;inset:0;background:rgba(3,5,8,.62);opacity:0;transition:opacity .18s;pointer-events:none}
+  .stage.spot .dim{opacity:1}
+  .cap{position:absolute;left:50%;transform:translateX(-50%);width:min(580px,92%);background:rgba(9,11,15,.97);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 18px 17px;opacity:0;transition:opacity .18s,top .18s,bottom .18s;z-index:2;pointer-events:none}
+  .cap.show{opacity:1}
+  .cap.pos-bottom{bottom:14px;top:auto}
+  .cap.pos-top{top:14px;bottom:auto}
+  .caphead{display:flex;align-items:center;gap:6px;font:700 9px/1 ui-sans-serif,sans-serif;letter-spacing:.14em;color:#94a1b2;margin-bottom:8px}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--amber);flex:none}
+  .capbody{display:flex;align-items:center;gap:14px}
+  .capava{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;image-rendering:pixelated;border:1px solid rgba(255,255,255,.2)}
+  .captext{font-weight:600;font-size:21px;line-height:1.4}
+  .capmark{position:absolute;right:14px;bottom:7px;font:800 11px/1 ui-sans-serif,sans-serif;letter-spacing:.16em;color:#dfe7f0;opacity:.32}
+  /* steps */
+  .steps{display:grid;gap:10px;counter-reset:s}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+  .step .n{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,179,71,.12);color:var(--amber);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .step p{margin:0;color:var(--mut);font-size:14px}
+  .step b{color:var(--txt)}
+  .step code{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px;font-size:12px;color:var(--txt)}
+  .foot{margin-top:46px;color:#6f7b8b;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .foot a{color:var(--amber);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.png" alt="">
+    <div class="brand">ENHANCE <span>· by ftwbiz</span></div>
+  </header>
+
+  <h1>Hover it. <em>Enhance</em> it.</h1>
+  <p class="sub">Point at any sentence in a tweet — it comes to you, big and clear. Try it below.</p>
+
+  <div class="demo">
+    <div class="controls">
+      <label><input type="checkbox" id="tSpot" checked> Spotlight</label>
+      <button type="button" id="tPause" class="pbtn">Pause audio</button>
+      <label>Voice
+        <select id="tVoiceType">
+          <option value="caramel-2-female">Caramel ♀</option>
+          <option value="caramel-2-male">Caramel ♂</option>
+          <option value="browser">Browser (UK)</option>
+        </select>
+      </label>
+      <label>Tone
+        <select id="tTone">
+          <option value="normal">normal</option>
+          <option value="thinking">thinking</option>
+          <option value="happy">happy</option>
+          <option value="excited">excited</option>
+          <option value="serious">serious</option>
+          <option value="shout">shout</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="tAva" checked> Avatar</label>
+      <label><input type="checkbox" id="tMark" checked> ftwbiz</label>
+      <label>Caption
+        <select id="tPos"><option value="auto">auto</option><option value="pos-bottom">bottom</option><option value="pos-top">top</option></select>
+      </label>
+    </div>
+    <div class="stage" id="stage">
+      <div class="tweet" id="tweet">
+        <img class="ava" src="icon.png" alt="">
+        <div>
+          <div><span class="nm">Test User</span> <span class="hd">@testuser · 2h</span></div>
+          <p id="text">
+            <span class="sent">The 23/5 launch put overnight trading on the consolidated tape for the first time, but the two alternative trading systems still took fifty-nine percent of the notional.</span>
+            <span class="sent">The five exchanges combined handled only a quarter, and Nasdaq itself just seven percent.</span>
+            <span class="sent">The overnight session is still mostly Asian retail flow, and the lit tape is now a minority venue.</span>
+          </p>
+        </div>
+      </div>
+      <div class="dim"></div>
+      <div class="cap pos-bottom" id="cap">
+        <div class="caphead"><span class="dot"></span> ENHANCE</div>
+        <div class="capbody">
+          <img class="capava" id="capAva" src="icon.png" alt="">
+          <div class="captext" id="capText"></div>
+        </div>
+        <div class="capmark" id="capMark">ftwbiz</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><p><b>Hover a sentence.</b> The caption lifts it off the page at 36px and underlines the word you're on.</p></div>
+    <div class="step"><div class="n">2</div><p><b>Spotlight.</b> Everything else dims — the sentence you're reading stays lit, and the box sits opposite your pointer.</p></div>
+    <div class="step"><div class="n">3</div><p><b>It speaks.</b> A British voice reads each new sentence. Toggle with <code>V</code>, or hold <code>`</code> for push-to-talk.</p></div>
+  </div>
+
+  <h2>Install</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><p>Open <code>chrome://extensions</code> and switch on <b>Developer mode</b>.</p></div>
+    <div class="step"><div class="n">2</div><p>Click <b>Load unpacked</b>, then pick the <code>stream-loupe-ext</code> folder.</p></div>
+    <div class="step"><div class="n">3</div><p>Open X, click the telescope icon — or tap <code>`</code> — and hover a tweet.</p></div>
+  </div>
+
+  <div class="foot">
+    <div>No accounts · no analytics · everything runs in your browser.</div>
+    <div>By <a href="https://x.com/ftwbiz">@ftwbiz</a></div>
+  </div>
+</div>
+
+<script src="home.js"></script>
+</body>
+</html>

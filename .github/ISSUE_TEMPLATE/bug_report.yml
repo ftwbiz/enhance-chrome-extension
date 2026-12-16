@@ -1,0 +1,61 @@
+name: Bug report
+description: The caption, spotlight, voice, or options page is not working.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include secrets, tokens, or private page content.
+        Security issues must go through [private vulnerability reporting](https://github.com/ftwbiz/enhance-chrome-extension/security/advisories/new).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+      placeholder: "The caption stayed on the wrong sentence..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a post on x.com
+        2. Hover a sentence
+        3. Press v
+    validations:
+      required: true
+  - type: input
+    id: chrome
+    attributes:
+      label: Chrome version
+      placeholder: "Chrome 133 on macOS"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "macOS 15.5, Windows 11, Ubuntu 24.04..."
+    validations:
+      required: true
+  - type: input
+    id: voice
+    attributes:
+      label: Voice
+      description: The voice selected in Open Enhance page, or "default".
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or logs
+      description: Drag images here. Remove private text first.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues first.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enhance — privacy</title>
+<style>
+body{margin:0;background:#080a0e;color:#edf2f8;font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:48px 22px 90px}
+h1{font-size:34px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:19px;margin:34px 0 10px}
+p,li{color:#b6c1cf}
+.muted{color:#6f7b8b;font-size:13px;margin-bottom:28px}
+a{color:#ffb347;text-decoration:none}
+code{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 6px;font-size:14px;color:#e9eef5}
+.box{background:#0f1319;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:18px 20px;margin-top:16px}
+</style></head><body><div class="wrap">
+<h1>Enhance — privacy</h1>
+<div class="muted">Effective 16 December 2026 · Contact: <a href="https://x.com/ftwbiz">@ftwbiz</a></div>
+<p>Enhance is a browser extension that helps you read a sentence on X. It has no accounts, no analytics, and no remote servers.</p>
+<h2>What is processed</h2>
+<ul>
+<li><b>Text under your pointer on x.com and twitter.com.</b> Used only to render the caption, highlight the current word, and — when voice is on — to request speech from a local server running on your own computer.</li>
+<li><b>Your preferences</b> (voice, tone, spotlight, avatar, watermark, caption position, mute). Stored in your browser's extension storage and, if the local Enhance TTS server is running, in a local settings file.</li>
+<li><b>Page audio is not captured.</b> Avatars shown in the caption are read from the page you are already viewing.</li>
+</ul>
+<h2>What is not done</h2>
+<ul>
+<li>No data is sent to us or to any third party.</li>
+<li>No data is sold or shared.</li>
+<li>No browsing history, keystrokes, passwords, or cookies are collected.</li>
+<li>No audio or text is stored on a server. The optional local TTS server receives the hovered sentence only when voice is on and keeps no copy.</li>
+</ul>
+<h2>Permissions explained</h2>
+<div class="box">
+<p><b>activeTab / scripting</b> — inject the caption into the tab you are viewing when you click the icon or press the shortcut.</p>
+<p><b>storage</b> — remember your voice, tone, and display preferences.</p>
+<p><b>contextMenus</b> — add "Open Enhance page" to the icon's right-click menu.</p>
+<p><b>Host access to 127.0.0.1 / localhost</b> — talk to the optional local Caramel-2 TTS server that you run yourself.</p>
+</div>
+<h2>Your choices</h2>
+<p>Turn Enhance off with the toolbar icon, the backtick key, or <code>Esc</code>. Clear saved preferences by removing the extension or clearing its extension data. The local server can be stopped at any time with its terminal window (Ctrl+C).</p>
+<h2>Changes</h2>
+<p>Any change to this policy will be published with the extension update.</p>
+</div></body></html>

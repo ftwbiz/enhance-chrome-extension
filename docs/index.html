@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enhance</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root{--bg:#080a0e;--card:#0f1319;--line:rgba(255,255,255,.09);--txt:#edf2f8;--mut:#94a0b0;--amber:#ffb347}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:26px 20px 80px}
+  header{display:flex;align-items:center;gap:10px}
+  header img{width:34px;height:34px;image-rendering:pixelated;border-radius:8px}
+  .brand{font-weight:800;letter-spacing:.12em;font-size:12px}
+  .brand span{color:var(--mut);font-weight:600;letter-spacing:.06em}
+  header .right{margin-left:auto;font-size:12px;color:var(--mut)}
+  header .right a{color:var(--mut);text-decoration:none}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.01em;margin:34px 0 8px}
+  h1 em{font-style:normal;color:var(--amber)}
+  .sub{color:var(--mut);margin:0 0 22px;max-width:560px}
+  h2{font-size:19px;margin:42px 0 12px;letter-spacing:.01em}
+  /* demo */
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:4px 6px 12px;font-size:12px;color:var(--mut)}
+  .controls label{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+  input[type=checkbox]{accent-color:var(--amber)}
+  .controls .pbtn{background:#151a22;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;width:auto}
+  .controls .pbtn:hover{background:#1b2230}
+  select{background:#11161d;color:var(--txt);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:2px 4px}
+  .stage{position:relative;min-height:270px;border:1px solid var(--line);border-radius:12px;background:#0b0e13;overflow:hidden}
+  .tweet{display:flex;gap:12px;padding:18px}
+  .tweet .ava{width:44px;height:44px;border-radius:50%;image-rendering:pixelated;background:#1a1f28;flex:none}
+  .tweet .nm{font-weight:700}
+  .tweet .hd{color:var(--mut);font-size:12px}
+  .tweet p{margin:8px 0 0;font-size:15px;line-height:1.65}
+  .sent{cursor:pointer;border-radius:4px;transition:background .12s}
+  .sent:hover{background:rgba(255,179,71,.10)}
+  .dim{position:absolute;inset:0;background:rgba(3,5,8,.62);opacity:0;transition:opacity .18s;pointer-events:none}
+  .stage.spot .dim{opacity:1}
+  .cap{position:absolute;left:50%;transform:translateX(-50%);width:min(580px,92%);background:rgba(9,11,15,.97);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 18px 17px;opacity:0;transition:opacity .18s,top .18s,bottom .18s;z-index:2;pointer-events:none}
+  .cap.show{opacity:1}
+  .cap.pos-bottom{bottom:14px;top:auto}
+  .cap.pos-top{top:14px;bottom:auto}
+  .caphead{display:flex;align-items:center;gap:6px;font:700 9px/1 ui-sans-serif,sans-serif;letter-spacing:.14em;color:#94a1b2;margin-bottom:8px}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--amber);flex:none}
+  .capbody{display:flex;align-items:center;gap:14px}
+  .capava{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;image-rendering:pixelated;border:1px solid rgba(255,255,255,.2)}
+  .captext{font-weight:600;font-size:21px;line-height:1.4}
+  .capmark{position:absolute;right:14px;bottom:7px;font:800 11px/1 ui-sans-serif,sans-serif;letter-spacing:.16em;color:#dfe7f0;opacity:.32}
+  /* steps */
+  .steps{display:grid;gap:10px;counter-reset:s}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+  .step .n{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,179,71,.12);color:var(--amber);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .step p{margin:0;color:var(--mut);font-size:14px}
+  .step b{color:var(--txt)}
+  .step code{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px;font-size:12px;color:var(--txt)}
+  .foot{margin-top:46px;color:#6f7b8b;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .foot a{color:var(--amber);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.png" alt="">
+    <div class="brand">ENHANCE <span>· by ftwbiz</span></div>
+    <div class="right"><a href="https://github.com/ftwbiz/enhance-chrome-extension/releases/latest">Download</a></div>
+  </header>
+
+  <h1>Hover it. <em>Enhance</em> it.</h1>
+  <p class="sub">Point at any sentence in a tweet — it comes to you, big and clear. Try it below.</p>
+
+  <div class="demo">
+    <div class="controls">
+      <label><input type="checkbox" id="tSpot" checked> Spotlight</label>
+      <button type="button" id="tPause" class="pbtn">Pause audio</button>
+      <label>Voice
+        <select id="tVoiceType">
+          <option value="caramel-2-female">Caramel ♀</option>
+          <option value="caramel-2-male">Caramel ♂</option>
+          <option value="browser">Browser (UK)</option>
+        </select>
+      </label>
+      <label>Tone
+        <select id="tTone">
+          <option value="normal">normal</option>
+          <option value="thinking">thinking</option>
+          <option value="happy">happy</option>
+          <option value="excited">excited</option>
+          <option value="serious">serious</option>
+          <option value="shout">shout</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="tAva" checked> Avatar</label>
+      <label><input type="checkbox" id="tMark" checked> ftwbiz</label>
+      <label>Caption
+        <select id="tPos"><option value="auto">auto</option><option value="pos-bottom">bottom</option><option value="pos-top">top</option></select>
+      </label>
+    </div>
+    <div class="stage" id="stage">
+      <div class="tweet" id="tweet">
+        <img class="ava" src="icon.png" alt="">
+        <div>
+          <div><span class="nm">Test User</span> <span class="hd">@testuser · 2h</span></div>
+          <p id="text">
+            <span class="sent">The 23/5 launch put overnight trading on the consolidated tape for the first time, but the two alternative trading systems still took fifty-nine percent of the notional.</span>
+            <span class="sent">The five exchanges combined handled only a quarter, and Nasdaq itself just seven percent.</span>
+            <span class="sent">The overnight session is still mostly Asian retail flow, and the lit tape is now a minority venue.</span>
+          </p>
+        </div>
+      </div>
+      <div class="dim"></div>
+      <div class="cap pos-bottom" id="cap">
+        <div class="caphead"><span class="dot"></span> ENHANCE</div>
+        <div class="capbody">
+          <img class="capava" id="capAva" src="icon.png" alt="">
+          <div class="captext" id="capText"></div>
+        </div>
+        <div class="capmark" id="capMark">ftwbiz</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><p><b>Hover a sentence.</b> The caption lifts it off the page at 36px and underlines the word you're on.</p></div>
+    <div class="step"><div class="n">2</div><p><b>Spotlight.</b> Everything else dims — the sentence you're reading stays lit, and the box sits opposite your pointer.</p></div>
+    <div class="step"><div class="n">3</div><p><b>It speaks.</b> A British voice reads each new sentence. Toggle with <code>V</code>, or hold <code>`</code> for push-to-talk.</p></div>
+  </div>
+
+  <h2>Install</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><p>Open <code>chrome://extensions</code> and switch on <b>Developer mode</b>.</p></div>
+    <div class="step"><div class="n">2</div><p>Click <b>Load unpacked</b>, then pick the <code>stream-loupe-ext</code> folder.</p></div>
+    <div class="step"><div class="n">3</div><p>Open X, click the telescope icon — or tap <code>`</code> — and hover a tweet.</p></div>
+  </div>
+
+  <div class="foot">
+    <div>No accounts · no analytics · everything runs in your browser. · <a href="privacy.html">Privacy</a></div>
+    <div>By <a href="https://x.com/ftwbiz">@ftwbiz</a> · <a href="https://github.com/ftwbiz/enhance-chrome-extension">Source</a></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var cap=document.getElementById('cap');
+  var capText=document.getElementById('capText');
+  var capAva=document.getElementById('capAva');
+  var capMark=document.getElementById('capMark');
+  var sents=[].slice.call(document.querySelectorAll('.sent'));
+  var tSpot=document.getElementById('tSpot'), tVoice=document.getElementById('tVoice');
+  var tAva=document.getElementById('tAva'), tMark=document.getElementById('tMark'), tPause=document.getElementById('tPause');
+  var voiceSel=document.getElementById('tVoiceType'), toneSel=document.getElementById('tTone'), posSel=document.getElementById('tPos');
+  var voiceOn=true, lastText='', voiceType='caramel-2-female', voiceTone='normal', currentAudio=null, speakSeq=0;
+
+  function stopAudio(){
+    try{ if(currentAudio){ currentAudio.pause(); currentAudio=null; } }catch(e){}
+    try{ speechSynthesis.cancel(); }catch(e){}
+  }
+
+  function browserSpeak(text){
+    if(!('speechSynthesis' in window)) return;
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang='en-GB'; u.rate=1.06;
+      var vs=speechSynthesis.getVoices(), pick=null;
+      if(voiceType.indexOf('browser:')===0){
+        var want=voiceType.slice(8);
+        for(var w=0;w<vs.length;w++) if(vs[w].name===want){pick=vs[w];break;}
+        if(!pick) for(var w2=0;w2<vs.length;w2++) if(vs[w2].name && vs[w2].name.toLowerCase().indexOf(want.toLowerCase())!==-1){pick=vs[w2];break;}
+      }
+      if(!pick){
+        var prefs=['Google UK English Female','Sonia','Libby','Maisie','Martha','Kate','Serena','Hazel'];
+        for(var p=0;p<prefs.length && !pick;p++)
+          for(var i=0;i<vs.length;i++)
+            if(vs[i].name && vs[i].name.indexOf(prefs[p])!==-1){pick=vs[i];break;}
+      }
+      if(!pick) for(var j=0;j<vs.length;j++) if(vs[j].lang && vs[j].lang.indexOf('en-GB')===0){pick=vs[j];break;}
+      if(pick){ u.voice=pick; if(pick.lang) u.lang=pick.lang; }
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  function playBlob(buf){
+    try{
+      if(!buf || !buf.byteLength) return;
+      if(currentAudio){ currentAudio.pause(); currentAudio=null; }
+      var url=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+      currentAudio=new Audio(url);
+      currentAudio.onended=function(){ URL.revokeObjectURL(url); };
+      var pr=currentAudio.play(); if(pr && pr.catch) pr.catch(function(){});
+    }catch(e){}
+  }
+
+  function speak(text){
+    if(!voiceOn) return;
+    var seq=++speakSeq;
+    stopAudio();
+    if(voiceType==='browser' || voiceType.indexOf('browser:')===0 || !window.fetch){ browserSpeak(text); return; }
+    fetch('http://127.0.0.1:8765/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text,voice:voiceType,style:voiceTone})})
+      .then(function(r){ if(r.status===204) return null; if(!r.ok) throw new Error('tts'); return r.arrayBuffer(); })
+      .then(function(buf){ if(seq!==speakSeq) return; if(buf) playBlob(buf); })
+      .catch(function(){ if(seq!==speakSeq) return; browserSpeak(text); });
+  }
+
+  function show(el, silent){
+    var text=el.textContent.replace(/\s+/g,' ').trim();
+    capText.textContent=text;
+    cap.classList.add('show');
+    if(!silent && text!==lastText){ lastText=text; speak(text); }
+  }
+
+  function applyPos(){
+    cap.classList.remove('pos-bottom','pos-top');
+    cap.classList.add(posSel && posSel.value==='pos-top' ? 'pos-top' : 'pos-bottom');
+  }
+
+  function fillVoices(){
+    if(!voiceSel) return;
+    var wanted = voiceType || 'caramel-2-female';
+    var vs=[]; try{ vs=window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){}
+    voiceSel.textContent='';
+    function add(value,label){ var o=document.createElement('option'); o.value=value; o.textContent=label; voiceSel.appendChild(o); }
+    add('caramel-2-female','Caramel ♀');
+    add('caramel-2-male','Caramel ♂');
+    add('browser','Browser (default UK female)');
+    for(var i=0;i<vs.length;i++){
+      if(!vs[i] || !vs[i].name) continue;
+      add('browser:'+vs[i].name, vs[i].name + (vs[i].lang ? ' ('+vs[i].lang+')' : ''));
+    }
+    voiceSel.value = wanted;
+    if(voiceSel.value !== wanted) voiceSel.value = '';
+  }
+
+  function collect(){
+    return {
+      voice: voiceType,
+      tone: voiceTone,
+      spotlight: !!(tSpot && tSpot.checked),
+      avatar: !!(tAva && tAva.checked),
+      mark: !!(tMark && tMark.checked),
+      pos: posSel && posSel.value==='pos-top' ? 'top' : (posSel && posSel.value==='pos-bottom' ? 'bottom' : 'auto')
+    };
+  }
+
+  function apply(st){
+    if(!st) return;
+    if(st.voice){ voiceType=st.voice; if(voiceSel) voiceSel.value=st.voice; }
+    if(st.tone){ voiceTone=st.tone; if(toneSel) toneSel.value=st.tone; }
+    if(typeof st.spotlight==='boolean'){ if(tSpot) tSpot.checked=st.spotlight; stage.classList.toggle('spot', st.spotlight); }
+    if(typeof st.avatar==='boolean'){ if(tAva) tAva.checked=st.avatar; capAva.style.display=st.avatar?'block':'none'; }
+    if(typeof st.mark==='boolean'){ if(tMark) tMark.checked=st.mark; capMark.style.display=st.mark?'block':'none'; }
+    if(st.pos && posSel){ posSel.value = st.pos==='top' ? 'pos-top' : (st.pos==='bottom' ? 'pos-bottom' : 'auto'); applyPos(); }
+  }
+
+  function syncStorage(st){
+    try{
+      if(window.chrome && chrome.storage && chrome.storage.local){
+        chrome.storage.local.set({
+          enhanceVoice: st.voice, enhanceTone: st.tone,
+          enhanceSpotlight: st.spotlight, enhanceAvatar: st.avatar,
+          enhanceMark: st.mark, enhancePos: st.pos
+        });
+      }
+    }catch(e){}
+  }
+
+  var saveTimer=0;
+  function persist(){
+    var st=collect();
+    syncStorage(st);
+    if(saveTimer) clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){
+      try{ fetch('http://127.0.0.1:8765/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st)}).catch(function(){}); }catch(e){}
+    }, 120);
+  }
+
+  sents.forEach(function(el){ el.addEventListener('mouseenter',function(){ show(el); }); });
+  document.getElementById('text').addEventListener('mouseleave',function(){ lastText=''; });
+
+  if(tSpot) tSpot.addEventListener('change',function(e){ stage.classList.toggle('spot', e.target.checked); persist(); });
+  if(tVoice) tVoice.addEventListener('change',function(e){ voiceOn=e.target.checked; if(!voiceOn){ stopAudio(); lastText=''; } });
+  if(tPause) tPause.addEventListener('click',function(){
+    voiceOn=!voiceOn;
+    tPause.textContent=voiceOn?'Pause audio':'Play audio';
+    if(!voiceOn){ stopAudio(); } else { lastText=''; }
+  });
+  if(tAva) tAva.addEventListener('change',function(e){ capAva.style.display=e.target.checked?'block':'none'; persist(); });
+  if(tMark) tMark.addEventListener('change',function(e){ capMark.style.display=e.target.checked?'block':'none'; persist(); });
+  if(voiceSel) voiceSel.addEventListener('change',function(e){ voiceType=e.target.value; lastText=''; persist(); });
+  if(toneSel) toneSel.addEventListener('change',function(e){ voiceTone=e.target.value; lastText=''; persist(); });
+  if(posSel) posSel.addEventListener('change',function(e){ applyPos(); lastText=''; persist(); });
+
+  function load(){
+    if(!window.fetch){
+      try{ if(window.chrome && chrome.storage && chrome.storage.local){ chrome.storage.local.get(['enhanceVoice','enhanceTone','enhanceSpotlight','enhanceAvatar','enhanceMark','enhancePos'], function(o){ if(o && o.enhanceVoice) apply({voice:o.enhanceVoice,tone:o.enhanceTone,spotlight:o.enhanceSpotlight,avatar:o.enhanceAvatar,mark:o.enhanceMark,pos:o.enhancePos}); }); } }catch(e){}
+      return;
+    }
+    fetch('http://127.0.0.1:8765/settings')
+      .then(function(r){ if(!r.ok) throw new Error('x'); return r.json(); })
+      .then(function(st){ apply(st); syncStorage(st); })
+      .catch(function(){
+        try{ if(window.chrome && chrome.storage && chrome.storage.local){ chrome.storage.local.get(['enhanceVoice','enhanceTone','enhanceSpotlight','enhanceAvatar','enhanceMark','enhancePos'], function(o){ if(o && o.enhanceVoice) apply({voice:o.enhanceVoice,tone:o.enhanceTone,spotlight:o.enhanceSpotlight,avatar:o.enhanceAvatar,mark:o.enhanceMark,pos:o.enhancePos}); }); } }catch(e){}
+      });
+  }
+
+  fillVoices();
+  try{ if(window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', fillVoices); }catch(e){}
+  stage.classList.add('spot');
+  load();
+  show(sents[0], true);
+})();
+</script>
+</body>
+</html>
