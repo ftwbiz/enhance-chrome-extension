@@ -9,7 +9,6 @@
   var voiceOn = true;
   try { voiceOn = localStorage.getItem('loupe-voice') !== '0'; } catch (e) {}
   var voiceChoice = 'browser';
-  var voiceTone = 'normal';
   var uiSettings = { spotlight: true, avatar: true, mark: true, pos: 'auto' };
 
   var voiceList = [];
@@ -57,29 +56,21 @@
     return null;
   }
 
-  var voiceOffline = false;
+  function normalizeVoiceChoice(v) {
+    return (v === 'browser' || (typeof v === 'string' && v.indexOf('browser:') === 0)) ? v : 'browser';
+  }
   function updateVoiceLabel() {
     var el = document.getElementById('stream-loupe-label');
     if (!el) return;
-    el.textContent = !voiceOn ? 'ENHANCE · MUTED' : (voiceOffline ? 'ENHANCE · VOICE OFFLINE' : 'ENHANCE');
-  }
-  function markVoiceOffline() {
-    voiceOffline = true;
-    updateVoiceLabel();
+    el.textContent = !voiceOn ? 'ENHANCE · MUTED' : 'ENHANCE';
   }
   function setVoiceChoice(v) {
-    var prev = voiceChoice;
-    voiceChoice = v || 'browser';
-    if (prev !== voiceChoice) {
-      voiceOffline = false;
-      updateVoiceLabel();
-    }
+    voiceChoice = normalizeVoiceChoice(v);
   }
 
   function applySettings(o) {
     if (!o) return;
     if (typeof o.voice === 'string') setVoiceChoice(o.voice);
-    if (typeof o.tone === 'string') voiceTone = o.tone;
     if (typeof o.spotlight === 'boolean') uiSettings.spotlight = o.spotlight;
     if (typeof o.avatar === 'boolean') uiSettings.avatar = o.avatar;
     if (typeof o.mark === 'boolean') uiSettings.mark = o.mark;
@@ -88,13 +79,15 @@
 
   try {
     if (window.chrome && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.get({ enhanceVoice: 'browser', enhanceTone: 'normal', enhanceSpotlight: true, enhanceAvatar: true, enhanceMark: true, enhancePos: 'auto' }, function (o) {
-        applySettings({ voice: o.enhanceVoice, tone: o.enhanceTone, spotlight: o.enhanceSpotlight, avatar: o.enhanceAvatar, mark: o.enhanceMark, pos: o.enhancePos });
+      chrome.storage.local.get({ enhanceVoice: 'browser', enhanceSpotlight: true, enhanceAvatar: true, enhanceMark: true, enhancePos: 'auto' }, function (o) {
+        var voice = normalizeVoiceChoice(o.enhanceVoice);
+        if (o.enhanceVoice && o.enhanceVoice !== voice) chrome.storage.local.set({ enhanceVoice: voice });
+        chrome.storage.local.remove('enhanceTone');
+        applySettings({ voice: voice, spotlight: o.enhanceSpotlight, avatar: o.enhanceAvatar, mark: o.enhanceMark, pos: o.enhancePos });
       });
       chrome.storage.onChanged.addListener(function (ch, area) {
         if (area !== 'local') return;
         if (ch.enhanceVoice) setVoiceChoice(ch.enhanceVoice.newValue);
-        if (ch.enhanceTone) voiceTone = ch.enhanceTone.newValue || 'normal';
         if (ch.enhanceSpotlight) uiSettings.spotlight = !!ch.enhanceSpotlight.newValue;
         if (ch.enhanceAvatar) uiSettings.avatar = !!ch.enhanceAvatar.newValue;
         if (ch.enhanceMark) uiSettings.mark = !!ch.enhanceMark.newValue;
@@ -127,22 +120,10 @@
 
     var speakSeq = 0;
     var speakTimer = 0;
-    var audioCtx = null;
-    var sources = [];
-    var streamCarry = new Uint8Array(0);
-    var streamNext = 0;
-    var streamPort = null;
-    var fallbackTimer = 0;
-    var curText = '';
 
     function stopSpeech() {
       speakSeq++;
       if (speakTimer) { clearTimeout(speakTimer); speakTimer = 0; }
-      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
-      try { sources.forEach(function (s) { try { s.stop(); } catch (e) {} }); } catch (e) {}
-      sources = [];
-      streamCarry = new Uint8Array(0);
-      streamNext = 0;
       try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
     }
 
@@ -200,92 +181,15 @@
       speakWith(picked);
     }
 
-    function getCtx() {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
-        return audioCtx;
-      } catch (e) { return null; }
-    }
-
-    function playChunk(b64) {
-      try {
-        var ctx = getCtx();
-        if (!ctx) return;
-        try { speechSynthesis.cancel(); } catch (e) {}
-        var bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
-        for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-        var combined = new Uint8Array(streamCarry.length + bytes.length);
-        combined.set(streamCarry);
-        combined.set(bytes, streamCarry.length);
-        var usable = Math.floor(combined.length / 4) * 4;
-        if (usable > 0) {
-          var f32 = new Float32Array(combined.buffer, combined.byteOffset, usable / 4);
-          var buffer = ctx.createBuffer(1, usable / 4, 48000);
-          buffer.copyToChannel(f32, 0);
-          var src = ctx.createBufferSource();
-          src.buffer = buffer;
-          src.connect(ctx.destination);
-          if (streamNext < ctx.currentTime + 0.06) streamNext = ctx.currentTime + 0.06;
-          src.start(streamNext);
-          streamNext += buffer.duration;
-          sources.push(src);
-          src.onended = function () {
-            var idx = sources.indexOf(src);
-            if (idx > -1) sources.splice(idx, 1);
-          };
-        }
-        streamCarry = combined.slice(usable);
-      } catch (e) {}
-    }
-
-    function ensurePort() {
-      if (streamPort) return streamPort;
-      try {
-        var port = chrome.runtime.connect({ name: 'caramel-stream' });
-        port.onMessage.addListener(function (m) {
-          if (!m) return;
-          if (m.type === 'chunk') {
-            if (m.id !== speakSeq) return;
-            if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
-            voiceOffline = false;
-            updateVoiceLabel();
-            playChunk(m.data);
-          } else if (m.type === 'error') {
-            if (m.id !== speakSeq) return;
-            if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
-            if (voiceChoice === 'browser' || voiceChoice.indexOf('browser:') === 0) browserSpeak(curText);
-            else markVoiceOffline();
-          }
-        });
-        port.onDisconnect.addListener(function () { streamPort = null; });
-        streamPort = port;
-      } catch (e) { streamPort = null; }
-      return streamPort;
-    }
-
     function speak(text) {
       if (!voiceOn) return;
       stopSpeech();
-      voiceOffline = false;
       updateVoiceLabel();
       var seq = ++speakSeq;
-      curText = text;
       speakTimer = setTimeout(function () {
         speakTimer = 0;
         if (seq !== speakSeq) return;
-        if (voiceChoice === 'browser' || voiceChoice.indexOf('browser:') === 0) { browserSpeak(text); return; }
-        var port = ensurePort();
-        if (!port) { markVoiceOffline(); return; }
-        try {
-          port.postMessage({ type: 'speak', id: seq, text: text, voice: voiceChoice, style: voiceTone });
-        } catch (e) { markVoiceOffline(); return; }
-        fallbackTimer = setTimeout(function () {
-          fallbackTimer = 0;
-          if (seq !== speakSeq) return;
-          if (voiceChoice === 'browser' || voiceChoice.indexOf('browser:') === 0) browserSpeak(text);
-          else markVoiceOffline();
-        }, 15000);
+        browserSpeak(text);
       }, 320);
     }
 
@@ -315,7 +219,7 @@
     dot.style.cssText = 'width:6px;height:6px;border-radius:50%;background:#ff9b2f;box-shadow:0 0 8px rgba(255,155,47,.85);flex:none;';
     var lbl = document.createElement('span');
     lbl.id = 'stream-loupe-label';
-    lbl.textContent = !voiceOn ? 'ENHANCE · MUTED' : (voiceOffline ? 'ENHANCE · VOICE OFFLINE' : 'ENHANCE');
+    lbl.textContent = !voiceOn ? 'ENHANCE · MUTED' : 'ENHANCE';
     tag.append(dot, lbl);
 
     var body = document.createElement('div');
@@ -559,10 +463,6 @@
       render(analyze());
     }
 
-    function resumeCtx() {
-      if (audioCtx && audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} }
-    }
-
     function schedule() {
       if (!state.raf) state.raf = requestAnimationFrame(update);
     }
@@ -582,7 +482,6 @@
       window.removeEventListener('mousemove', onMove, true);
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('pointerdown', resumeCtx, true);
       if (state.raf) cancelAnimationFrame(state.raf);
       stopSpeech();
       if (root.parentNode) root.parentNode.removeChild(root);
@@ -592,8 +491,6 @@
     window.addEventListener('mousemove', onMove, true);
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('keydown', onKey, true);
-    window.addEventListener('pointerdown', resumeCtx, true);
-    try { getCtx(); } catch (e) {}
     schedule();
     return { destroy: destroy, silence: stopSpeech };
   }
@@ -655,18 +552,6 @@
     e.preventDefault();
     toggleVoice();
   }, true);
-
-  function pollRemote() {
-    try {
-      if (window.chrome && chrome.runtime && chrome.runtime.sendMessage) {
-        chrome.runtime.sendMessage({ type: 'get-settings' }, function (resp) {
-          if (resp && resp.ok && resp.settings) applySettings(resp.settings);
-        });
-      }
-    } catch (e) {}
-  }
-  setInterval(pollRemote, 1500);
-  pollRemote();
 
   window.__streamLoupe.toggle = toggle;
   sendState();

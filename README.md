@@ -26,18 +26,18 @@
 - **Spotlight** - a cutout dims the page around that sentence so your eye stays on it.
 - **Word focus** - the word under your pointer is underlined in amber.
 - **Author avatar** - the caption can show the avatar from the post you are reading.
-- **Voice** - use a voice your browser already has, or connect the optional local Caramel-2 server for conversational voices.
+- **Voice** - use the voices your browser already has.
 - **Keyboard** - backtick toggles and holds to peek. `v` mutes. `Escape` closes.
-- **Private** - no accounts, no analytics, no remote servers. Text only goes to a local server if you run one.
+- **Private** - no accounts, no analytics, no network requests. Text stays in your browser.
 
 ## Install
 
 A Chrome Web Store listing is in progress. Until it is live, use a release zip. The live demo and privacy policy are at [ftwbiz.github.io/enhance-chrome-extension](https://ftwbiz.github.io/enhance-chrome-extension/).
 
-1. Open the [latest release](https://github.com/ftwbiz/enhance-chrome-extension/releases/latest) and download `enhance-chrome-v1.0.1.zip`.
+1. Open the [latest release](https://github.com/ftwbiz/enhance-chrome-extension/releases/latest) and download `enhance-chrome-v1.0.2.zip`.
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode**.
-4. Choose **Load unpacked** and select the unzipped `enhance-chrome-v1.0.1` folder.
+4. Choose **Load unpacked** and select the unzipped `enhance-chrome-v1.0.2` folder.
 
 For development, load this repository folder directly. Chrome reads `manifest.json` and ignores the repo checks.
 
@@ -55,20 +55,14 @@ Hover any sentence in a post, reply, or article. The caption appears near the ce
 
 ## Voice
 
-The default for a new install is the browser's preferred British female voice. **Open Enhance page** lists:
+The default for a new install is the browser's preferred British female voice. **Open Enhance page** lists the default plus every voice Chrome exposes, with its language.
 
-- **Caramel ♀ / Caramel ♂** from the local server
-- **Browser** default British female voice
-- every voice Chrome exposes, grouped by language
-
-The picker and the display switches are stored in `chrome.storage.local`. The same settings are sent to the local server when it is available. Voice choices are remembered by voice URI and name, and the voice list is preloaded so a choice does not fall back to a default while voices are loading.
-
-Caramel voices need the local server. If it is unavailable while a Caramel voice is selected, the caption shows **VOICE OFFLINE** and keeps that selection. It does not silently switch to another voice. Choose a browser voice to work without the server. The extension never sends text to any remote host.
+The picker and display switches are stored in `chrome.storage.local`. Voice choices are remembered by voice URI and name, and the voice list is preloaded so a choice does not fall back to a default while voices are loading. The extension never sends text to a remote host.
 
 ## Privacy and security
 
 - Only `x.com` and `twitter.com` get the content script. The active-tab permission covers toolbar and shortcut injection.
-- `127.0.0.1` and `localhost` are in host permissions solely for the optional local voice server.
+- The extension requests no host permissions and makes no network requests.
 - The extension pages enforce `script-src 'self'` and use no inline scripts, `eval`, `new Function`, or remote code.
 - The content script builds all UI with `textContent` and DOM nodes. It never uses `innerHTML`.
 - CI runs syntax checks, manifest and packaging tests, and static security checks. CodeQL runs on every push and weekly.
@@ -86,7 +80,7 @@ npm test
 npm run package
 ```
 
-`npm run package` builds `dist/enhance-chrome-v1.0.1.zip` with `manifest.json` at the root, ready for the Chrome Web Store. The landing page and privacy policy live in [docs](docs/index.html) and are served from GitHub Pages.
+`npm run package` builds `dist/enhance-chrome-v1.0.2.zip` with `manifest.json` at the root, ready for the Chrome Web Store. The landing page and privacy policy live in [docs](docs/index.html) and are served from GitHub Pages.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md).
 

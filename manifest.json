@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Enhance",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Hover a sentence on X: Enhance shows it big and clear, dims the page, and can read it aloud in a voice you choose.",
   "permissions": [
     "scripting",
@@ -50,10 +50,6 @@
     "page": "home.html",
     "open_in_tab": true
   },
-  "host_permissions": [
-    "http://127.0.0.1/*",
-    "http://localhost/*"
-  ],
   "short_name": "Enhance",
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"

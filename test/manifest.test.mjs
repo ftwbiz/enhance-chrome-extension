@@ -15,7 +15,7 @@ test('manifest is Manifest V3 with least-privilege permissions', () => {
   assert.equal(manifest.name, 'Enhance');
   assert.equal(manifest.version, pkg.version);
   assert.deepEqual([...manifest.permissions].sort(), ['activeTab', 'contextMenus', 'scripting', 'storage']);
-  assert.deepEqual([...manifest.host_permissions].sort(), ['http://127.0.0.1/*', 'http://localhost/*']);
+  assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.content_scripts.length, 1);
   assert.deepEqual(manifest.content_scripts[0].matches, ['https://x.com/*', 'https://twitter.com/*']);
   assert.deepEqual(manifest.content_scripts[0].js, ['content.js']);

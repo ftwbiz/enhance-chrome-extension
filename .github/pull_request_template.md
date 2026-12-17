@@ -7,7 +7,7 @@
 - [ ] `npm run check`
 - [ ] `npm test`
 - [ ] Tested in Chrome on x.com
-- [ ] Tested the local voice fallback path
+- [ ] Tested browser voice selection
 
 ## Checklist
 

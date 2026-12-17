@@ -28,9 +28,9 @@ Then open `chrome://extensions`, turn on **Developer mode**, and choose **Load u
 - Keep permissions minimal. Do not add host permissions without a clear feature that needs them.
 - Never add remote code, `eval`, `new Function`, inline event handlers, or inline extension-page scripts.
 - Build DOM with `textContent` and element creation. Never use `innerHTML`.
-- Network calls must stay local to the optional voice server. Do not add analytics or trackers.
-- Voice list entries can be `caramel-2-female`, `caramel-2-male`, `browser`, or `browser:<Voice Name>`. Preserve that format.
-- Do not break the graceful fallback: if the local server is unavailable, speech still works through the browser voice.
+- Do not add network calls, analytics, or trackers. The extension should work offline.
+- Voice list entries can be `browser` or `browser:<Voice Name>`. Preserve that format.
+- Keep browser speech working when the selected voice is not available.
 
 ## Tests
 

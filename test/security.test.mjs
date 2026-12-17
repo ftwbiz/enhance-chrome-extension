@@ -29,22 +29,18 @@ test('no dangerous DOM or code execution APIs in extension code', () => {
   }
 });
 
-test('network-capable code talks only to the local voice server', () => {
-  const allowed = [
-    'http://127.0.0.1:8765/',
-    'http://localhost:8765/',
-    'http://www.w3.org/2000/svg',
-  ];
+test('extension code makes no outbound network requests', () => {
+  const allowed = ['http://www.w3.org/2000/svg'];
   for (const file of jsFiles) {
     const src = read(file);
     for (const banned of [/XMLHttpRequest/, /WebSocket/, /EventSource/, /importScripts\s*\(/, /navigator\.sendBeacon/]) {
       assert.doesNotMatch(src, banned, `${file} ${banned}`);
     }
+    assert.doesNotMatch(src, /\bfetch\s*\(/, `${file} must not fetch`);
     for (const match of src.matchAll(/https?:\/\/[^\s"'`<>)\]]+/g)) {
       assert.ok(allowed.some((prefix) => match[0].startsWith(prefix)), `${file}: ${match[0]}`);
     }
   }
-  assert.doesNotMatch(read('content.js'), /\bfetch\s*\(/, 'the content script must not fetch');
 });
 
 test('no credentials or private keys are committed', () => {
